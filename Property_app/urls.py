@@ -27,7 +27,7 @@ path('unit/delete/<int:pk>', views.delete_unit, name='delete_unit'),
 # URL to interact Lease model API
 path('lease/create',views.add_lease,name='add_lease'),
 path('lease/list',views.get_leases_for_tenant,name='get_leases_for_tenant'),
-path('lease/<int:pk>',views.lease_edit_or_delete,name='lease_edit_or_delete'),
+path('lease/<int:pk>',views.edit_lease,name='lease_edit_or_delete'),
 path('lease/get/<int:pk>/', views.single_lease, name='single_lease'),
 path('lease/delete/<int:pk>', views.delete_lease, name='delete_lease'),
 

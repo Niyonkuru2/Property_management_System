@@ -63,7 +63,6 @@ def get_allprop(request):
     properties = Property.objects.all()
     serializer = PropertySerializer(properties, many=True, context={'request': request})
     return render(request, 'index.html', {'properties': serializer.data})
-
 # add property api
 @api_view(['POST', 'GET'])
 def add_property(request):
@@ -111,9 +110,6 @@ def get_single_property(request, pk):
 # Search product 
 @api_view(['GET'])
 def search_properties(request):
-    if not request.user.is_authenticated:
-        messages.error(request, "Login To Continue.")
-        return redirect('login_user')
     query = request.GET.get('q', '')
     if query:
         properties = Property.objects.filter(
@@ -129,18 +125,27 @@ def single_property(request, pk):
     if not request.user.is_authenticated:
         messages.error(request, "Login To Continue.")
         return redirect('login_user')
+
     property = get_object_or_404(Property, pk=pk)
+
     if property.owner != request.user:
-        return messages.error("You are not allowed to edit this Property")
-    
+        messages.error(request, "You are not allowed to edit this Property")
+        return redirect('get_property_for_tenant')
+
     if request.method == 'GET':
         return render(request, 'properties/editProperty.html', {'property': property})
+
     elif request.method == 'POST':
-        serializer = PropertySerializer(property, data=request.POST)
+    
+        data = request.data.copy()
+        data.update(request.FILES)
+        serializer = PropertySerializer(property, data=data, context={'request': request})
+
         if serializer.is_valid():
             serializer.save()
             return redirect('get_single_property', pk=pk)
-        return render(request, 'properties/editProperty.html', {'property': property, 'errors': serializer.errors})
+        else:
+            return render(request, 'properties/editProperty.html', {'property': property, 'errors': serializer.errors})
 
 # Deleting Product
 def delete_property(request, pk):
@@ -268,7 +273,7 @@ def add_lease(request):
 
 #API To edit or delete lease
 @api_view(['GET', 'POST',])
-def lease_edit_or_delete(request, pk):
+def edit_lease(request, pk):
     lease = get_object_or_404(Lease, pk=pk)
     user = request.user
     if not user.is_authenticated:
@@ -332,21 +337,42 @@ def get_info_for_user(request):
     return render(request, 'tenants/myInfo.html', {'tenants': tenants})
 
 # API To edit  tenant
+@api_view(['POST', 'GET'])
 def edit_tenant(request, pk):
     tenant = get_object_or_404(Tenant, pk=pk)
-    if tenant.user != request.user:
+    if tenant.user is None or tenant.user.id != request.user.id:
         messages.error(request, "You are not authorized to edit this tenant.")
-        return redirect('tenant_list') 
-    
+        return redirect('tenant_list')
     if request.method == 'GET':
-        return render(request, 'tenants/editTenant.html', {'tenant': tenant})
+        return render(request, 'tenants/editTenant.html', {
+            'tenant': tenant,
+            'tenant_data': {
+                'id': tenant.id,
+                'user': tenant.user.id,
+                'first_name': tenant.user.first_name,
+                'last_name': tenant.user.last_name,
+                'email': tenant.user.email,
+                'phone_number': tenant.phone_number,
+            },
+        })
 
     elif request.method == 'POST':
-        serializer = TenantSerializer(tenant, data=request.POST)
-        
-        if serializer.is_valid():
-            serializer.save()
-            messages.success(request, "Tenant updated successfully!")
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        email = request.POST.get('email')
+        phone_number = request.POST.get('phone_number')
+        if not all([first_name, last_name, email, phone_number]):
+            messages.error(request, "All fields are required.")
+            return render(request, 'tenants/editTenant.html', {'tenant': tenant})
+
+        try:
+            tenant.user.first_name = first_name
+            tenant.user.last_name = last_name
+            tenant.user.email = email
+            tenant.user.save()
+            tenant.phone_number = phone_number
+            tenant.save()
             return redirect('get_single_tenant', pk=tenant.pk)
-            messages.error(request, "Error updating tenant. Please check the form fields.")
-            return render(request, 'tenants/editTenant.html', {'tenant': tenant, 'errors': serializer.errors})
+
+        except Exception:
+            return render(request, 'tenants/editTenant.html', {'tenant': tenant})
