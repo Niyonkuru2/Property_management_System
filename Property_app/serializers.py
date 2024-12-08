@@ -3,10 +3,17 @@ from rest_framework import serializers
 from .models import Property,Tenant,Lease,Unit
    
 class PropertySerializer(serializers.ModelSerializer):
-    class Meta:
-        model=Property
-        fields=['id','name','address','property_type','description','image_of_prop','number_of_unit','owner']
+    image_of_prop = serializers.SerializerMethodField()  # Override the image field
 
+    class Meta:
+        model = Property
+        fields = ['id', 'name', 'address', 'property_type', 'description', 'image_of_prop', 'number_of_unit', 'owner']
+
+    def get_image_of_prop(self, obj):
+        request = self.context.get('request')
+        if obj.image_of_prop:
+            return request.build_absolute_uri(obj.image_of_prop.url)
+        return None 
 class UnitSerializer(serializers.ModelSerializer):
     property = serializers.PrimaryKeyRelatedField(queryset=Property.objects.all())
     class Meta:

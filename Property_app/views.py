@@ -60,8 +60,8 @@ def logout_user(request):
 # get all
 @api_view(['GET'])
 def get_allprop(request):
-    users = Property.objects.all()
-    serializer = PropertySerializer(users,many=True)
+    properties = Property.objects.all()
+    serializer = PropertySerializer(properties, many=True, context={'request': request})
     return render(request, 'index.html', {'properties': serializer.data})
 
 # add property api
