@@ -6,6 +6,7 @@
         <table class="table table-bordered table-striped">
             <thead>
                 <tr>
+                    <th>Id</th>
                     <th>Image</th>
                     <th>Name</th>
                     <th>Address</th>
@@ -19,6 +20,7 @@
             <tbody>
                 {% for property in properties %}
                 <tr>
+                    <td>{{ forloop.counter }}</td>
                     <td>
                         {% if property.image_of_prop %}
                             <img src="{{ property.image_of_prop.url }}" alt="{{ property.name }}" width="100">
