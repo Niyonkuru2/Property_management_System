@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from cloudinary.models import CloudinaryField
 
 # property model
 class Property(models.Model):
@@ -12,7 +13,7 @@ class Property(models.Model):
     address = models.TextField()
     property_type= models.CharField(max_length=20,choices=Property_types)
     description = models.TextField(null=True,blank=True)
-    image_of_prop = models.ImageField(upload_to='prop_image/',null=True)
+    image_of_prop = CloudinaryField('image_of_prop', blank=True, null=True)
     number_of_unit = models.PositiveIntegerField()
     owner = models.ForeignKey(User,related_name='property',on_delete=models.CASCADE,null=True)
     class Meta:
