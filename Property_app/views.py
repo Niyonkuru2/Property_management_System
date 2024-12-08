@@ -63,25 +63,32 @@ def get_allprop(request):
     properties = Property.objects.all()
     serializer = PropertySerializer(properties, many=True, context={'request': request})
     return render(request, 'index.html', {'properties': serializer.data})
+
 # add property api
 @api_view(['POST', 'GET'])
 def add_property(request):
     if not request.user.is_authenticated:
         messages.error(request, "Login To Continue.")
         return redirect('login_user')
+
     if request.method == 'GET':
         return render(request, 'properties/addProperty.html')
+
     if request.method == 'POST':
-        data = request.data
+        data = request.POST.copy() 
+        files = request.FILES 
+
         data['owner'] = request.user.id
+        data.update(files)
         serializer = PropertySerializer(data=data)
+
         if serializer.is_valid():
             serializer.save()
             return redirect('get_property_for_tenant')
         else:
             return render(request, 'properties/addProperty.html', {
                 'errors': serializer.errors,
-                'form_data': request.data
+                'form_data': data 
             })
         
 # get property of to tenant

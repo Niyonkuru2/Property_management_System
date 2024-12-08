@@ -1,4 +1,5 @@
 {% extends 'dashboard.html' %}
+
 {% block dashboard_content %}
 <h4  class="text-center text-success">My Properties</h4>
 {% if properties %}
@@ -31,7 +32,7 @@
                     <td>{{ property.name }}</td>
                     <td>{{ property.address }}</td>
                     <td>{{ property.get_property_type_display }}</td>
-                    <td>{{ property.description }}</td>
+                    <td>{{ property.description|truncatechars:30 }}</td>  <!-- Truncate description -->
                     <td>{{ property.number_of_unit }}</td>
                     <td>
                         <a href="{% url 'get_single_property' property.pk %}" class="btn btn-success px-4 btn-sm">Edit</a>
