@@ -1,8 +1,5 @@
 from django.shortcuts import render,redirect,get_object_or_404
-from rest_framework.decorators import api_view,permission_classes
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
-from rest_framework import status
+from rest_framework.decorators import api_view
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth import logout, authenticate, login
@@ -316,7 +313,7 @@ def add_tenant(request):
         serializer = TenantSerializer(data=data)
         if serializer.is_valid():
             tenant = serializer.save()
-            return redirect('get_info_for_user', pk=tenant.id)
+            return redirect('get_info_for_user')
         else:
             return render(request, 'tenants/addTenant.html', {
                 'errors': serializer.errors,
