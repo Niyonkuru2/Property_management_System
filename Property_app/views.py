@@ -1,4 +1,5 @@
 from django.shortcuts import render,redirect,get_object_or_404
+from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.decorators import api_view
 from django.contrib.auth.models import User
 from django.contrib import messages
@@ -75,20 +76,19 @@ def add_property(request):
         return render(request, 'properties/addProperty.html')
 
     if request.method == 'POST':
-        data = request.POST.copy() 
-        files = request.FILES 
-
+        parser_classes = [MultiPartParser, FormParser]
+        
+        data = request.data.copy()
         data['owner'] = request.user.id
-        data.update(files)
-        serializer = PropertySerializer(data=data)
 
+        serializer = PropertySerializer(data=data)
         if serializer.is_valid():
             serializer.save()
             return redirect('get_property_for_tenant')
         else:
             return render(request, 'properties/addProperty.html', {
                 'errors': serializer.errors,
-                'form_data': data 
+                'form_data': request.data
             })
         
 # get property of to tenant
@@ -167,22 +167,34 @@ def add_unit(request):
     if not request.user.is_authenticated:
         messages.error(request, "Authentication is required.")
         return redirect('login_user')
-
+    
     if request.method == 'GET':
         properties = Property.objects.filter(owner=request.user)
+        
+        if not properties.exists():
+            return render(request, 'properties/addProperty.html', {
+                'message': "You don't have any properties to add a unit for. Add a property to continue."
+            })
+
         return render(request, 'units/addUnit.html', {'properties': properties})
 
     if request.method == 'POST':
+        properties = Property.objects.filter(owner=request.user)
+
+        if not properties.exists():
+            messages.error(request, "You don't have any properties to add a unit for. Add a property to continue.")
+            return redirect('add_property')
+
         serializer = UnitSerializer(data=request.POST)
         if serializer.is_valid():
             property = serializer.validated_data.get('property')
             if property.owner == request.user:
                 serializer.save()
-                return redirect('get_unit_for_tenant') 
+                messages.success(request, "Unit added successfully.")
+                return redirect('get_unit_for_tenant')
             else:
                 messages.error(request, "You are not authorized to add units to this property.")
-        return redirect('add_unit') 
-
+    
 # get property related to tenant
 def get_unit_for_tenant(request):
     if not request.user.is_authenticated:
@@ -252,15 +264,26 @@ def single_lease(request, pk):
 @api_view(['POST', 'GET'])
 def add_lease(request):
     if not request.user.is_authenticated:
-        messages.error(request, "Login To Continue.")
+        messages.error(request, "Login to continue.")
         return redirect('login_user')
 
     if request.method == 'GET':
         units = Unit.objects.filter(property__owner=request.user)
+        
+        if not units.exists():
+            return render(request, 'units/addUnit.html', {
+                'message': "You don't have any units to add a lease for. Add a unit to continue."
+            })
+
         return render(request, 'leases/addLease.html', {'units': units})
 
     if request.method == 'POST':
-        data = request.POST.copy() 
+        units = Unit.objects.filter(property__owner=request.user)
+        if not units.exists():
+            messages.error(request, "You don't have any units to add a lease for. Add a unit to continue.")
+            return redirect('add_unit')
+        
+        data = request.POST.copy()
         data['tenant'] = request.user.id
         
         serializer = LeaseSerializer(data=data)
@@ -272,12 +295,11 @@ def add_lease(request):
                     messages.error(request, "You are not the owner of this unit, so you cannot create a lease for it.")
                     return redirect('add_lease')
                 serializer.save()
-                return redirect('get_leases_for_tenant') 
+                return redirect('get_leases_for_tenant')
             except Unit.DoesNotExist:
                 messages.error(request, "The specified unit does not exist.")
-        else:
-           return redirect('add_lease') 
-
+                return redirect('add_lease')
+        
 #API To edit or delete lease
 @api_view(['GET', 'POST',])
 def edit_lease(request, pk):
