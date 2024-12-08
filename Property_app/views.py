@@ -1,0 +1,355 @@
+from django.shortcuts import render,redirect,get_object_or_404
+from rest_framework.decorators import api_view,permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
+from django.contrib.auth.models import User
+from django.contrib import messages
+from django.contrib.auth import logout, authenticate, login
+from .serializers import PropertySerializer,UnitSerializer,LeaseSerializer,TenantSerializer
+from .models import Property ,Unit,Lease,Tenant
+from django.db.models import Q
+
+
+# Api To register user
+
+def register_user(request):
+    if request.method == 'POST':
+        first_name= request.POST['first_name']
+        last_name= request.POST['first_name']
+        username= request.POST['username']
+        email=request.POST['email']
+        password=request.POST['password']
+        repeatPassword=request.POST['repeatPassword']
+        if password == repeatPassword:
+            try:
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    password=password,
+                    first_name=first_name,
+                    last_name=last_name,
+                    )
+                user.save()
+                return redirect('login_user')
+            except:
+                error_message='Error creating account'
+                return render(request, 'register.html',{'error_message':error_message})
+        else:
+            error_message='Password do not match'
+            return render(request, 'register.html',{'error_message':error_message})
+    return render(request,'register.html')
+
+def login_user(request):
+    if request.method == 'POST':
+        username= request.POST['username']
+        password=request.POST['password']
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request,user)
+            print(f"User logged in: {user}")
+            return redirect('/')
+        else:
+            error_message="Imvalid username or password"
+            return render(request, 'login.html',{'error_message':error_message})
+    return render(request,'login.html')
+
+#logout user
+def logout_user(request):
+    logout(request)
+    return redirect('/')
+
+#Api to interact with property model
+# get all
+@api_view(['GET'])
+def get_allprop(request):
+    users = Property.objects.all()
+    serializer = PropertySerializer(users,many=True)
+    return render(request, 'index.html', {'properties': serializer.data})
+
+# add property api
+@api_view(['POST', 'GET'])
+def add_property(request):
+    if not request.user.is_authenticated:
+        messages.error(request, "Login To Continue.")
+        return redirect('login_user')
+    if request.method == 'GET':
+        return render(request, 'properties/addProperty.html')
+    if request.method == 'POST':
+        data = request.data
+        data['owner'] = request.user.id
+        serializer = PropertySerializer(data=data)
+        if serializer.is_valid():
+            serializer.save()
+            return redirect('get_property_for_tenant')
+        else:
+            return render(request, 'properties/addProperty.html', {
+                'errors': serializer.errors,
+                'form_data': request.data
+            })
+        
+# get property of to tenant
+def get_property_for_tenant(request):
+    if not request.user.is_authenticated:
+        messages.error(request, "Login to continue.")
+        return redirect('login_user')
+
+    owner = request.user
+    properties = Property.objects.filter(owner=owner)
+
+    if not properties.exists():
+        return render(request, 'properties/myProperty.html', {'properties': []})
+
+    return render(request, 'properties/myProperty.html', {'properties': properties})
+
+# Single property
+api_view(['GET'])
+def get_single_property(request, pk):
+    try:
+        property = Property.objects.get(pk=pk)
+        return render(request, 'properties/propertyDetail.html', {'property': property})
+    except Property.DoesNotExist:
+        return render(request, '404.html', status=404)
+
+# Search product 
+@api_view(['GET'])
+def search_properties(request):
+    if not request.user.is_authenticated:
+        messages.error(request, "Login To Continue.")
+        return redirect('login_user')
+    query = request.GET.get('q', '')
+    if query:
+        properties = Property.objects.filter(
+            Q(name__icontains=query) | Q(address__icontains=query)
+        )
+    else:
+        properties = Property.objects.all()
+    return render(request, 'search.html', {'properties': properties})
+
+# Editing product
+@api_view(['POST', 'GET'])
+def single_property(request, pk):
+    if not request.user.is_authenticated:
+        messages.error(request, "Login To Continue.")
+        return redirect('login_user')
+    property = get_object_or_404(Property, pk=pk)
+    if property.owner != request.user:
+        return messages.error("You are not allowed to edit this Property")
+    
+    if request.method == 'GET':
+        return render(request, 'properties/editProperty.html', {'property': property})
+    elif request.method == 'POST':
+        serializer = PropertySerializer(property, data=request.POST)
+        if serializer.is_valid():
+            serializer.save()
+            return redirect('get_single_property', pk=pk)
+        return render(request, 'properties/editProperty.html', {'property': property, 'errors': serializer.errors})
+
+# Deleting Product
+def delete_property(request, pk):
+    property = get_object_or_404(Property, pk=pk)
+    property.delete()
+    return redirect('get_property_for_tenant') 
+
+#api interact with unit model
+# api to add unit
+@api_view(['POST', 'GET'])
+def add_unit(request):
+    if not request.user.is_authenticated:
+        messages.error(request, "Authentication is required.")
+        return redirect('login_user')
+
+    if request.method == 'GET':
+        properties = Property.objects.filter(owner=request.user)
+        return render(request, 'units/addUnit.html', {'properties': properties})
+
+    if request.method == 'POST':
+        serializer = UnitSerializer(data=request.POST)
+        if serializer.is_valid():
+            property = serializer.validated_data.get('property')
+            if property.owner == request.user:
+                serializer.save()
+                return redirect('get_unit_for_tenant') 
+            else:
+                messages.error(request, "You are not authorized to add units to this property.")
+        return redirect('add_unit') 
+
+# get property related to tenant
+def get_unit_for_tenant(request):
+    if not request.user.is_authenticated:
+        messages.error(request, "Login To Continue.")
+        return redirect('login_user')
+    try:
+        properties = Property.objects.filter(owner=request.user)
+        units = Unit.objects.filter(property__in=properties)
+        return render(request, 'units/myUnits.html', {'units': units})
+    except Property.DoesNotExist:
+        return messages.error("Product not found.")
+
+# get single unit
+@api_view(['GET'])  
+def get_single_unit(request, pk):
+    try:
+        unit = Unit.objects.get(pk=pk)
+        property = unit.property  # Access the related property
+        return render(request, 'units/unitDetail.html', {'unit': unit, 'property': property})
+    except Unit.DoesNotExist:
+        return render(request, '404.html', status=404)
+
+# Editing unit
+@api_view(['POST', 'GET'])
+def single_unit(request, pk):
+    if not request.user.is_authenticated:
+        messages.error(request, "Login To Continue.")
+        return redirect('login_user')
+    unit = get_object_or_404(Unit, pk=pk)
+    if request.method == 'GET':
+        return render(request, 'units/editUnit.html', {'unit': unit})
+    elif request.method == 'POST':
+        serializer = UnitSerializer(unit, data=request.POST)
+        if serializer.is_valid():
+            serializer.save()
+            return redirect('get_single_unit', pk=unit.pk)
+        return render(request, 'units/editUnit.html', {'unit': unit, 'errors': serializer.errors})
+
+# Deleting Unit
+def delete_unit(request, pk):
+    unit = get_object_or_404(Unit, pk=pk)
+    unit.delete()
+    return redirect('get_unit_for_tenant')  
+
+#Api to interact with Lease Model
+# Get all lease related to tenant
+@api_view(['GET'])
+def get_leases_for_tenant(request):
+    if not request.user.is_authenticated:
+        messages.error(request, "Authentication is required.")
+        return redirect('login')  # Redirect to login page if not authenticated
+
+    tenant = request.user
+    leases = Lease.objects.filter(tenant=tenant)
+
+    if not leases.exists():
+        return render(request, 'leases/myLease.html', {'leases': []})
+
+    return render(request, 'leases/myLease.html', {'leases': leases})
+
+# Get Single Lease
+def single_lease(request, pk):
+    lease = get_object_or_404(Lease, pk=pk)
+    return render(request, 'leases/leaseDetail.html', {'lease': lease})
+
+#Add lease API 
+@api_view(['POST', 'GET'])
+def add_lease(request):
+    if not request.user.is_authenticated:
+        messages.error(request, "Login To Continue.")
+        return redirect('login_user')
+
+    if request.method == 'GET':
+        units = Unit.objects.filter(property__owner=request.user)
+        return render(request, 'leases/addLease.html', {'units': units})
+
+    if request.method == 'POST':
+        data = request.POST.copy() 
+        data['tenant'] = request.user.id
+        
+        serializer = LeaseSerializer(data=data)
+        if serializer.is_valid():
+            try:
+                unit_id = data.get('unit')
+                unit = Unit.objects.get(id=unit_id)
+                if unit.property.owner != request.user:
+                    messages.error(request, "You are not the owner of this unit, so you cannot create a lease for it.")
+                    return redirect('add_lease')
+                serializer.save()
+                return redirect('get_leases_for_tenant') 
+            except Unit.DoesNotExist:
+                messages.error(request, "The specified unit does not exist.")
+        else:
+           return redirect('add_lease') 
+
+#API To edit or delete lease
+@api_view(['GET', 'POST',])
+def lease_edit_or_delete(request, pk):
+    lease = get_object_or_404(Lease, pk=pk)
+    user = request.user
+    if not user.is_authenticated:
+        messages.error(request, "Login to continue.")
+        return redirect('login_user')
+    if lease.unit.property.owner != user:
+        messages.error(request, "You are not authorized to modify this lease.")
+        return redirect('add_property')
+    user_units = Unit.objects.filter(property__owner=user)
+
+    if request.method == 'GET':
+        return render(request, 'leases/editLease.html', {'lease': lease, 'units': user_units})
+
+    if request.method == 'POST':
+        data = request.POST.dict()
+        data['tenant'] = user.id 
+        serializer = LeaseSerializer(lease, data=data)
+        if serializer.is_valid():
+            serializer.save()
+            return redirect('single_lease', pk=lease.pk)
+        messages.error(request, "Failed to update lease. Please correct the errors below.")
+        return render(request, 'leases/editLease.html', {'lease': lease, 'units': user_units, 'errors': serializer.errors})
+
+# Deleting Lease
+def delete_lease(request, pk):
+    lease = get_object_or_404(Lease, pk=pk)
+    lease.delete()
+    return redirect('get_leases_for_tenant')  
+
+# API To interact with tenant model
+# Add Tenant API
+@api_view(['GET', 'POST'])
+def add_tenant(request):
+    if not request.user.is_authenticated:
+        messages.error(request, "Login To Continue.")
+        return redirect('login_user')
+    
+    if request.method == 'POST':
+        data = request.data.copy()
+        data['user'] = request.user.id
+        
+        serializer = TenantSerializer(data=data)
+        if serializer.is_valid():
+            tenant = serializer.save()
+            return redirect('get_info_for_user', pk=tenant.id)
+        else:
+            return render(request, 'tenants/addTenant.html', {
+                'errors': serializer.errors,
+                'data': request.data
+            })
+    
+    return render(request, 'tenants/addTenant.html')
+#Get single
+def get_single_tenant(request, pk):
+    tenant = get_object_or_404(Tenant, pk=pk)
+    return render(request, 'tenants/tenantDetail.html', {'tenant': tenant})
+
+# single tenant 
+def get_info_for_user(request):
+    tenants = Tenant.objects.filter(user=request.user)
+    return render(request, 'tenants/myInfo.html', {'tenants': tenants})
+
+# API To edit  tenant
+def edit_tenant(request, pk):
+    tenant = get_object_or_404(Tenant, pk=pk)
+    if tenant.user != request.user:
+        messages.error(request, "You are not authorized to edit this tenant.")
+        return redirect('tenant_list') 
+    
+    if request.method == 'GET':
+        return render(request, 'tenants/editTenant.html', {'tenant': tenant})
+
+    elif request.method == 'POST':
+        serializer = TenantSerializer(tenant, data=request.POST)
+        
+        if serializer.is_valid():
+            serializer.save()
+            messages.success(request, "Tenant updated successfully!")
+            return redirect('get_single_tenant', pk=tenant.pk)
+            messages.error(request, "Error updating tenant. Please check the form fields.")
+            return render(request, 'tenants/editTenant.html', {'tenant': tenant, 'errors': serializer.errors})
