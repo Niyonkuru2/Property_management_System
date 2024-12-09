@@ -77,14 +77,13 @@ def add_property(request):
 
     if request.method == 'POST':
         parser_classes = [MultiPartParser, FormParser]
-        
+
         data = request.data.copy()
         data['owner'] = request.user.id
 
-        serializer = PropertySerializer(data=data)
+        serializer = PropertySerializer(data=data, context={'request': request})
         if serializer.is_valid():
             serializer.save()
-            print(serializer)
             return redirect('get_property_for_tenant')
         else:
             return render(request, 'properties/addProperty.html', {
