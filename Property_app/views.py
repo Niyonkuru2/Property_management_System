@@ -65,6 +65,24 @@ def get_allprop(request):
     serializer = PropertySerializer(properties, many=True, context={'request': request})
     return render(request, 'index.html', {'properties': serializer.data})
 
+# Load only properties property_type of Appartment
+api_view(['GET'])
+def apartment(request):
+    apartments = Property.objects.filter(property_type='apartment')
+    return render(request, 'categories/appartment.html', {'properties': apartments})
+
+# Load only properties property_type of House
+api_view(['GET'])
+def hause(request):
+    houses = Property.objects.filter(property_type='house')
+    return render(request, 'categories/house.html', {'properties': houses})
+
+# Load only properties property_type of Commercial
+api_view(['GET'])
+def commercial(request):
+    commercials = Property.objects.filter(property_type='commercial')
+    return render(request, 'categories/commercial.html', {'properties': commercials})
+
 # add property api
 @api_view(['POST', 'GET'])
 def add_property(request):
