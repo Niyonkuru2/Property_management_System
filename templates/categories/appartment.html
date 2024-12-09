@@ -6,6 +6,7 @@
 <div class="bg-light p-4 rounded-3">
     <div class="row g-3">
 {% if properties %}
+<h4  class="text-center text-success">Latest Appartment Properties</h4>
     {% for property in properties %}
         {% if property.property_type == "appartment" %}
             <div class="col-md-4">
