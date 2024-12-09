@@ -68,7 +68,7 @@ def get_allprop(request):
 # Load only properties property_type of Appartment
 api_view(['GET'])
 def apartment(request):
-    apartments = Property.objects.filter(property_type='apartment')
+    apartments = Property.objects.filter(property_type='appartment')
     return render(request, 'categories/appartment.html', {'properties': apartments})
 
 # Load only properties property_type of House
