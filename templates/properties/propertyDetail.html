@@ -23,7 +23,11 @@
             <p><strong>Property Type:</strong> {{ property.property_type }}</p>
             <p><strong>Number Of Unit:</strong> {{ property.number_of_unit }}</p>
             <p><strong>Description:</strong> {{ property.description }}</p>
-            <a href="{% url 'property_units' property.pk %}" class="btn btn-info">View Units</a>
+
+            {% if request.user != property.owner %}  <!-- Add this condition to hide the link for the owner -->
+                <a href="{% url 'property_units' property.pk %}" class="btn btn-info">View Units</a>
+            {% endif %}
+
             {% if request.user == property.owner %}
                 <div class="container mt-5">
                     <h5>This is your Property!</h5>
