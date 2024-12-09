@@ -170,17 +170,26 @@ def single_property(request, pk):
     if request.method == 'GET':
         return render(request, 'properties/editProperty.html', {'property': property})
 
-    elif request.method == 'POST':
-    
+    if request.method == 'POST':
+        parser_classes = [MultiPartParser, FormParser]
+
         data = request.data.copy()
-        data.update(request.FILES)
-        serializer = PropertySerializer(property, data=data, context={'request': request})
+        serializer = PropertySerializer(
+            property, 
+            data=data, 
+            context={'request': request}, 
+            partial=True 
+        )
 
         if serializer.is_valid():
             serializer.save()
+            messages.success(request, "Property updated successfully!")
             return redirect('get_single_property', pk=pk)
         else:
-            return render(request, 'properties/editProperty.html', {'property': property, 'errors': serializer.errors})
+            return render(request, 'properties/editProperty.html', {
+                'property': property,
+                'errors': serializer.errors
+            })
 
 # Deleting Product
 def delete_property(request, pk):

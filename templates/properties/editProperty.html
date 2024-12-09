@@ -37,6 +37,15 @@
             <label for="number_of_unit">Number of Units</label>
             <input type="number" name="number_of_unit" id="number_of_unit" class="form-control" value="{{ property.number_of_unit }}" required>
         </div>
+
+        <div class="form-group mt-3">
+            <label for="image_of_prop">Property Image</label>
+            <input type="file" name="image_of_prop" id="image_of_prop" class="form-control">
+            {% if property.image_of_prop %}
+                <img src="{{ property.image_of_prop.url }}" alt="Property Image" class="img-fluid mt-2" style="max-width: 200px;">
+            {% endif %}
+        </div>
+
         <button type="submit" class="btn btn-success mt-3">Save Changes</button>
         <a href="{% url 'get_property_for_tenant' %}" class="btn btn-secondary mt-3">Cancel</a>
     </form>
