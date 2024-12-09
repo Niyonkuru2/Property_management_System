@@ -84,6 +84,7 @@ def add_property(request):
         serializer = PropertySerializer(data=data)
         if serializer.is_valid():
             serializer.save()
+            print(serializer)
             return redirect('get_property_for_tenant')
         else:
             return render(request, 'properties/addProperty.html', {
