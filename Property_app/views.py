@@ -102,7 +102,7 @@ def add_property(request):
         serializer = PropertySerializer(data=data, context={'request': request})
         if serializer.is_valid():
             serializer.save()
-            return redirect('get_property_for_tenant')
+            return redirect('add_unit')
         else:
             return render(request, 'properties/addProperty.html', {
                 'errors': serializer.errors,
