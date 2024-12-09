@@ -6,7 +6,7 @@ class PropertySerializer(serializers.ModelSerializer):
     image_of_prop_url = serializers.SerializerMethodField(read_only=True)
     class Meta:
         model = Property
-        fields = ['id', 'name', 'address', 'property_type', 'description', 'image_of_prop', 'image_of_prop_url', 'number_of_unit', 'owner']
+        fields = ['id', 'name', 'address', 'property_type', 'description', 'image_of_prop', 'image_of_prop_url', 'number_of_unit', 'owner','created_at']
         extra_kwargs = {
             'image_of_prop': {'write_only': True},
         }

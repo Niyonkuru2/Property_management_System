@@ -16,6 +16,7 @@ class Property(models.Model):
     image_of_prop = CloudinaryField('image_of_prop', blank=True, null=True)
     number_of_unit = models.PositiveIntegerField()
     owner = models.ForeignKey(User,related_name='property',on_delete=models.CASCADE,null=True)
+    created_at = models.DateTimeField(auto_now_add=True,null=True)
     class Meta:
         ordering = ('name',)
         verbose_name_plural ='Properties'
