@@ -183,7 +183,6 @@ def single_property(request, pk):
 
         if serializer.is_valid():
             serializer.save()
-            messages.success(request, "Property updated successfully!")
             return redirect('get_single_property', pk=pk)
         else:
             return render(request, 'properties/editProperty.html', {
