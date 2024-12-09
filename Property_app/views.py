@@ -108,7 +108,17 @@ def add_property(request):
                 'errors': serializer.errors,
                 'form_data': request.data
             })
-        
+
+# Get unity assigned to property
+def property_units(request, pk):
+    try:
+        property = Property.objects.get(pk=pk)
+        units = property.units.all()
+        return render(request, 'properties/unitProperty.html', {'property': property, 'units': units})
+    
+    except Property.DoesNotExist:
+        return render(request, '404.html', {"detail": "Property not found."})        
+
 # get property of to tenant
 def get_property_for_tenant(request):
     if not request.user.is_authenticated:
@@ -230,10 +240,10 @@ def get_unit_for_tenant(request):
 def get_single_unit(request, pk):
     try:
         unit = Unit.objects.get(pk=pk)
-        property = unit.property  # Access the related property
+        property = unit.property 
         return render(request, 'units/unitDetail.html', {'unit': unit, 'property': property})
     except Unit.DoesNotExist:
-        return render(request, '404.html', status=404)
+        return redirect('get_single_property', pk=pk)
 
 # Editing unit
 @api_view(['POST', 'GET'])

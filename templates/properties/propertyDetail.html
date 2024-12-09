@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}{{item.name}}{% endblock %}
+{% block title %}{{ item.name }}{% endblock %}
 
 {% block content %}
 <div class="container mt-5">
@@ -12,24 +12,28 @@
         <!-- Product Details -->
         <div class="col-md-8">
             <h3>{{ property.name }}</h3>
-            <p><strong>Owner:</strong>{{ property.owner }}</p>
-            <p><strong>Email:</strong> {{ property.owner.email}}</p>
-            <p><strong>Address:</strong>{{ property.address}}</p>
-            <p><strong>Property Type:</strong> {{ property.property_type}}</p>
-            <p><strong>Number Of Unit:</strong> {{ property.number_of_unit}}</p>
-            <p><strong>Description:</strong> {{ property.description}}</p>
+            <p><strong>Owner:</strong> {{ property.owner }}</p>
+            <p><strong>Email:</strong> {{ property.owner.email }}</p>
+            {% with property.owner.tenant.first as tenant %}
+                {% if tenant and tenant.phone_number %}
+                    <p><strong>Phone Number:</strong> {{ tenant.phone_number }}</p>
+                {% endif %}
+            {% endwith %}
+            <p><strong>Address:</strong> {{ property.address }}</p>
+            <p><strong>Property Type:</strong> {{ property.property_type }}</p>
+            <p><strong>Number Of Unit:</strong> {{ property.number_of_unit }}</p>
+            <p><strong>Description:</strong> {{ property.description }}</p>
+            <a href="{% url 'property_units' property.pk %}" class="btn btn-info">View Units</a>
             {% if request.user == property.owner %}
-            <div class="container mt-5">
-                <h5>This is your Property!</h5>
-                <div class="card-footer text-start">
-                    <a href="{% url 'single_property' property.pk %}" class="btn btn-success">Edit Property</a> 
-                    <a href="{% url 'get_property_for_tenant' %}" class="btn btn-secondary">Back to Properties</a>
+                <div class="container mt-5">
+                    <h5>This is your Property!</h5>
+                    <div class="card-footer text-start">
+                        <a href="{% url 'single_property' property.pk %}" class="btn btn-success">Edit Property</a>
+                        <a href="{% url 'get_property_for_tenant' %}" class="btn btn-secondary">Back to Properties</a>
+                    </div>
                 </div>
-            </div>
-        {% else %}  
-        {% endif %}
-       
+            {% endif %}
         </div>
     </div>
- </div> 
-{% endblock%}
+</div>
+{% endblock %}
