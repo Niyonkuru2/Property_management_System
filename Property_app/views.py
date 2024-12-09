@@ -61,7 +61,7 @@ def logout_user(request):
 # get all
 @api_view(['GET'])
 def get_allprop(request):
-    properties = Property.objects.all()
+    properties = Property.objects.all().order_by('-created_at')[:6]
     serializer = PropertySerializer(properties, many=True, context={'request': request})
     return render(request, 'index.html', {'properties': serializer.data})
 
