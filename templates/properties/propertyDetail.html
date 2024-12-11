@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ item.name }}{% endblock %}
+{% block title %}{{ property.name }}{% endblock %}
 
 {% block content %}
 <div class="container mt-5">
@@ -21,13 +21,17 @@
             {% endwith %}
             <p><strong>Address:</strong> {{ property.address }}</p>
             <p><strong>Property Type:</strong> {{ property.property_type }}</p>
-            <p><strong>Number Of Unit:</strong> {{ property.number_of_unit }}</p>
+            <p><strong>Number Of Units:</strong> {{ property.number_of_unit }}</p>
             <p><strong>Description:</strong> {{ property.description }}</p>
 
-            {% if request.user != property.owner %}  <!-- Add this condition to hide the link for the owner -->
-                <a href="{% url 'property_units' property.pk %}" class="btn btn-info">View Units</a>
+            <!-- Check if the user is not the owner and units exist -->
+            {% if request.user != property.owner %}
+                {% if property.units.exists %}
+                    <a href="{% url 'property_units' property.pk %}" class="btn btn-info">View Units</a>
+                {% endif %}
             {% endif %}
 
+            <!-- Display additional options for the owner -->
             {% if request.user == property.owner %}
                 <div class="container mt-5">
                     <h5>This is your Property!</h5>

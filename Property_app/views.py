@@ -376,13 +376,19 @@ def add_tenant(request):
         messages.error(request, "Login To Continue.")
         return redirect('login_user')
     
+    # Check if the user already has a tenant profile
+    existing_tenant = Tenant.objects.filter(user=request.user).first()
+    if existing_tenant:
+        messages.info(request, "You already have a tenant profile. Redirecting to your information page.")
+        return redirect('get_info_for_user') 
+    
     if request.method == 'POST':
         data = request.data.copy()
-        data['user'] = request.user.id
+        data['user'] = request.user.id 
         
         serializer = TenantSerializer(data=data)
         if serializer.is_valid():
-            tenant = serializer.save()
+            serializer.save()
             return redirect('get_info_for_user')
         else:
             return render(request, 'tenants/addTenant.html', {
