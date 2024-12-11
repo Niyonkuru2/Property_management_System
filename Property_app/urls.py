@@ -44,5 +44,4 @@ path('tenant/list',views.get_info_for_user,name='get_info_for_user'),
 # rendering some pages 
 path('about/',views.about,name='about'),
 path('contact/',views.contact,name='contact'),
-path('dashboard/',views.dashboard,name='dashboard'),
 ]

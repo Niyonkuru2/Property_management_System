@@ -455,7 +455,3 @@ def contact(request):
 #load About Us page
 def about(request):
    return render(request, 'webinfo/about.html')
-
-#load dashboard page
-def dashboard(request):
-    return render(request,'dashboard.html')
