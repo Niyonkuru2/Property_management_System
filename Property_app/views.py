@@ -447,3 +447,15 @@ def edit_tenant(request, pk):
 
         except Exception:
             return render(request, 'tenants/editTenant.html', {'tenant': tenant})
+        
+#load Contact page
+def contact(request):
+    print("About page accessed!")
+    return render(request,'webinfo/contact.html')
+#load About Us page
+def about(request):
+   return render(request, 'webinfo/about.html')
+
+#load dashboard page
+def dashboard(request):
+    return render(request,'dashboard.html')

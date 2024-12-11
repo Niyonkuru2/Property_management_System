@@ -40,4 +40,9 @@ path('tenant/create',views.add_tenant,name='add_tenant'),
 path('tenant/edit/<int:pk>',views.edit_tenant,name='edit_tenant'),
 path('tenant/<int:pk>',views.get_single_tenant,name='get_single_tenant'),
 path('tenant/list',views.get_info_for_user,name='get_info_for_user'),
+
+# rendering some pages 
+path('about/',views.about,name='about'),
+path('contact/',views.contact,name='contact'),
+path('dashboard/',views.dashboard,name='dashboard'),
 ]

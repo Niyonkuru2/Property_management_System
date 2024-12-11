@@ -1,4 +1,3 @@
-<!-- dashboard.html -->
 {% extends 'base.html' %}
 
 {% block title %}Dashboard{% endblock %}
@@ -6,7 +5,8 @@
 {% block content %}
 <div class="container">
     <div class="row">
-        <div class="col-md-3">
+        <!-- Sidebar Links -->
+        <div class="col-md-3 d-md-block">
             <div class="list-group">
                 <a href="{% url 'add_property' %}" class="list-group-item list-group-item-action">Add Property</a>
                 <a href="{% url 'get_property_for_tenant' %}" class="list-group-item list-group-item-action">My Properties</a>
@@ -18,10 +18,11 @@
                 <a href="{% url 'get_info_for_user' %}" class="list-group-item list-group-item-action">My Info</a>
             </div>
         </div>
+        <!-- Main Content -->
         <div class="col-md-9">
             {% block dashboard_content %}
             {% endblock %}
-            </div>
+        </div>
     </div>
 </div>
 {% endblock %}
