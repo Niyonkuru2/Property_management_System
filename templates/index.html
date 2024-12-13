@@ -10,7 +10,7 @@
             <div class="col-md-6">
                 <h1 class="display-4 fw-bold">Buy, Sell, or Rent Property<br>With Trusted Partner</h1>
                 <p class="lead mt-3">
-                    Simply browse through our extensive list of trusted properties, schedule your buy, rent, or sell free of hassle.
+                    Simply browse through our extensive list of trusted properties, schedule your buy, rent, or sell Property.
                 </p>
                 <a href="#properties" class="btn btn-light btn-lg text-primary mt-3 fw-semibold">Enter To Market &rarr;</a>
             </div>
@@ -34,9 +34,10 @@
                         <a href="/property/get/{{ property.id }}" class="text-decoration-none">
                             <div class="overflow-hidden rounded-top">
                                 <!-- Property Image -->
-                                <img src="{{ property.image_of_prop_url }}" 
-                                class="img-fluid w-100 propimage" 
-                                alt="Property Image">
+                                <img src="{{ property.images.0.image }}" 
+                                     class="img-fluid w-100 rounded-top propimage" 
+                                     alt="Property Image" 
+                                >
                             </div>
                         </a>
                         <!-- Property Details -->

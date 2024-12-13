@@ -4,7 +4,7 @@ from rest_framework.decorators import api_view
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth import logout, authenticate, login
-from .serializers import PropertySerializer,UnitSerializer,LeaseSerializer,TenantSerializer
+from .serializers import PropertySerializer,UnitSerializer,LeaseSerializer,TenantSerializer,PropertyImageSerializer
 from .models import Property ,Unit,Lease,Tenant
 from django.db.models import Q
 
@@ -94,15 +94,13 @@ def add_property(request):
         return render(request, 'properties/addProperty.html')
 
     if request.method == 'POST':
-        parser_classes = [MultiPartParser, FormParser]
-
         data = request.data.copy()
         data['owner'] = request.user.id
 
         serializer = PropertySerializer(data=data, context={'request': request})
         if serializer.is_valid():
             serializer.save()
-            return redirect('add_unit')
+            return redirect('upload_property_image')
         else:
             return render(request, 'properties/addProperty.html', {
                 'errors': serializer.errors,
@@ -141,10 +139,14 @@ def get_single_property(request, pk):
         return render(request, 'properties/propertyDetail.html', {'property': property})
     except Property.DoesNotExist:
         return render(request, '404.html', status=404)
-
+ 
 # Search product 
 @api_view(['GET'])
 def search_properties(request):
+    if not request.user.is_authenticated:
+        messages.error(request, "Login To Continue.")
+        return redirect('login_user')
+    
     query = request.GET.get('q', '')
     if query:
         properties = Property.objects.filter(
@@ -152,6 +154,7 @@ def search_properties(request):
         )
     else:
         properties = Property.objects.all()
+    properties = properties.prefetch_related('images')
     return render(request, 'search.html', {'properties': properties})
 
 # Editing product
@@ -455,3 +458,35 @@ def contact(request):
 #load About Us page
 def about(request):
    return render(request, 'webinfo/about.html')
+
+@api_view(['POST', 'GET'])
+def upload_property_image(request):
+    if not request.user.is_authenticated:
+        messages.error(request, "Authentication is required.")
+        return redirect('login_user')
+
+    if request.method == 'GET':
+        properties = Property.objects.filter(owner=request.user)
+        return render(request, 'properties/propertyImages.html', {'properties': properties})
+
+    if request.method == 'POST':
+        property_id = request.data.get('property')
+        image = request.FILES.get('image')
+
+        if not property_id or not image:
+            messages.error(request, "Property and image are required.")
+            return redirect('upload_property_image')
+
+        property_instance = Property.objects.get(id=property_id)
+
+        # Create PropertyImage instance
+        serializer = PropertyImageSerializer(data={'property': property_instance.id, 'image': image})
+
+        if serializer.is_valid():
+            serializer.save()
+            messages.success(request, "Image uploaded successfully.")
+            return redirect('upload_property_image')  # Redirect to a view where the property images can be seen
+        else:
+            messages.error(request, "Failed to upload image.")
+            return redirect('upload_property_image')  # Redirect back with an error message
+

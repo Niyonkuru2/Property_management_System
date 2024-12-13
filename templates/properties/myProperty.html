@@ -24,9 +24,9 @@
                     <tr>
                         <td>{{ forloop.counter }}</td>
                         <td>
-                            {% if property.image_of_prop %}
-                                <img src="{{ property.image_of_prop.url }}" alt="{{ property.name }}" class="img-fluid" width="100">
-                            {% else %}
+                            {% if property.images.all %}
+                            <img src="{{ property.images.all.0.image.url }}" alt="{{ property.name }}" width="100">
+                             {% else %}
                                 <img src="https://via.placeholder.com/100" alt="No Image" class="img-fluid" width="100">
                             {% endif %}
                         </td>

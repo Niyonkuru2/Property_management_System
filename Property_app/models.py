@@ -13,7 +13,6 @@ class Property(models.Model):
     address = models.TextField()
     property_type= models.CharField(max_length=20,choices=Property_types)
     description = models.TextField(null=True,blank=True)
-    image_of_prop = CloudinaryField('image_of_prop', blank=True, null=True)
     number_of_unit = models.PositiveIntegerField()
     owner = models.ForeignKey(User,related_name='property',on_delete=models.CASCADE,null=True)
     created_at = models.DateTimeField(auto_now_add=True,null=True)
@@ -22,6 +21,14 @@ class Property(models.Model):
         verbose_name_plural ='Properties'
     def __str__(self):
         return self.name
+# PropertyImage
+class PropertyImage(models.Model):
+    property = models.ForeignKey(Property, related_name='images', on_delete=models.CASCADE)
+    image = CloudinaryField('image_of_prop', blank=True, null=True)
+
+    def __str__(self):
+        return f"Image for {self.property.name}"
+
 
 #unit model
 class Unit(models.Model):

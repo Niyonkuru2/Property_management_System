@@ -21,12 +21,20 @@
                         <!-- Property Card -->
                         <a href="/property/get/{{ property.id }}" class="text-decoration-none">
                             <div class="overflow-hidden rounded-top">
-                                <!-- Property Image -->
-                                <img src="{{ property.image_of_prop.url }}" 
-                                class="img-fluid w-100 propimage" 
-                                alt="Property Image">
+                                <!-- Image Section -->
+                                {% if property.images.all %}
+                                    <img src="{{ property.images.all.0.image.url }}" 
+                                         class="img-fluid w-100 rounded-top propimage" 
+                                         alt="Property Image" 
+                                         >
+                                {% else %}
+                                    <!-- Fallback Image in case no images are available -->
+                                    <img src="/path/to/default/image.jpg" 
+                                         class="img-fluid w-100 rounded-top" 
+                                         alt="Default Image" 
+                                         class="propimage">
+                                {% endif %}
                             </div>
-                        </a>
                         </a>
                         <div class="bg-white p-3 rounded-bottom shadow-sm">
                             <!-- Property Name -->

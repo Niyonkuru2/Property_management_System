@@ -7,8 +7,9 @@ path('user/login',views.login_user,name='login_user'),
 path('logout/', views.logout_user, name='logout_user'),
 
 # URL to interact with Property model API
-path('property/create',views.add_property,name='add_property'),
 path('',views.get_allprop,name='get_allprop'),
+path('property/create',views.add_property,name='add_property'),
+path('property/image',views.upload_property_image,name='upload_property_image'),
 path('property/appartment', views.apartment, name='apartment'),
 path('property/house', views.hause, name='house'),
 path('property/commercial', views.commercial, name='commercial'),
