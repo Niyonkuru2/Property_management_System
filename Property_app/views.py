@@ -229,7 +229,6 @@ def add_unit(request):
             property = serializer.validated_data.get('property')
             if property.owner == request.user:
                 serializer.save()
-                messages.success(request, "Unit added successfully.")
                 return redirect('get_unit_for_tenant')
             else:
                 messages.error(request, "You are not authorized to add units to this property.")
