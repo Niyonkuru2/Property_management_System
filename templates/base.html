@@ -76,24 +76,15 @@
             <div class="collapse navbar-collapse" id="navbarLinks">
                 <!-- Navbar Links -->
                 <ul class="navbar-nav me-auto mb-3 mb-lg-0 gap-3">
-                    <li class="nav-item">
-                        <a href="/" class="nav-link text-dark">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{% url 'apartment' %}" class="nav-link text-dark">Properties</a>
-                    </li>
-                    {% if request.user.is_authenticated %}
-                    <li class="nav-item">
-                        <a href="{% url 'add_property' %}" class="nav-link text-dark">Dashboard</a>
-                    </li>
-                    {% endif %}
-                    <li class="nav-item">
-                        <a href="{% url 'about' %}" class="nav-link text-dark">About</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{% url 'contact' %}" class="nav-link text-dark">Contact</a>
-                    </li>
-                </ul>
+               <li class="nav-item"><a href="/" class="nav-link text-dark">Home</a></li>
+                <li class="nav-item"><a href="{% url 'apartment' %}" class="nav-link text-dark">Properties</a></li>
+             {% if request.user.is_authenticated %}
+            <li class="nav-item"><a href="{% url 'add_property' %}" class="nav-link text-dark">Dashboard</a></li>
+          {% endif %}
+          <li class="nav-item"><a href="{% url 'about' %}" class="nav-link text-dark">About</a></li>
+           <li class="nav-item"><a href="{% url 'contact' %}" class="nav-link text-dark">Contact</a></li>
+             </ul>
+
     
                 <!-- Search Form -->
                 <form action="{% url 'search_properties' %}" class="d-flex mb-3 mb-lg-0 ms-lg-5">
@@ -111,7 +102,7 @@
                 <div class="d-flex align-items-center ms-lg-5">
                     {% if request.user.is_authenticated %}
                     <div class="d-flex align-items-center">
-                        <span class="navbar-text me-3 text-muted d-none d-lg-block">Welcome back <strong class="text-primary">{{ user.username }}</strong></span>
+                        <span class="navbar-text me-3 text-muted d-none d-lg-block">Welcome  <strong class="text-primary">{{ user.username }}</strong></span>
                         <a class="nav-link text-danger" href="{% url 'logout_user' %}">Logout</a>
                     </div>
                     {% else %}

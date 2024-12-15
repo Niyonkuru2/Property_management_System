@@ -283,7 +283,7 @@ def delete_unit(request, pk):
 def get_leases_for_tenant(request):
     if not request.user.is_authenticated:
         messages.error(request, "Authentication is required.")
-        return redirect('login')  # Redirect to login page if not authenticated
+        return redirect('login') 
 
     tenant = request.user
     leases = Lease.objects.filter(tenant=tenant)
@@ -458,6 +458,7 @@ def contact(request):
 def about(request):
    return render(request, 'webinfo/about.html')
 
+# upload images
 @api_view(['POST', 'GET'])
 def upload_property_image(request):
     if not request.user.is_authenticated:
@@ -477,15 +478,13 @@ def upload_property_image(request):
             return redirect('upload_property_image')
 
         property_instance = Property.objects.get(id=property_id)
-
-        # Create PropertyImage instance
         serializer = PropertyImageSerializer(data={'property': property_instance.id, 'image': image})
 
         if serializer.is_valid():
             serializer.save()
             messages.success(request, "Image uploaded successfully.")
-            return redirect('upload_property_image')  # Redirect to a view where the property images can be seen
+            return redirect('upload_property_image') 
         else:
             messages.error(request, "Failed to upload image.")
-            return redirect('upload_property_image')  # Redirect back with an error message
+            return redirect('upload_property_image') 
 
