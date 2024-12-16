@@ -477,7 +477,7 @@ def upload_property_image(request):
             messages.error(request, "Property and image are required.")
             return redirect('upload_property_image')
 
-        property_instance = Property.objects.get(id=property_id)
+        property_instance = Property.objects.get(id=property_id) 
         serializer = PropertyImageSerializer(data={'property': property_instance.id, 'image': image})
 
         if serializer.is_valid():
