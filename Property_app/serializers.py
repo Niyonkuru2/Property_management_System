@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
-from .models import Property,Tenant,Lease,Unit,PropertyImage
+from .models import Property,PropertyImage,Tenant,Lease,Unit
 
 class PropertyImageSerializer(serializers.ModelSerializer):
     image = serializers.ImageField()
@@ -11,7 +11,7 @@ class PropertySerializer(serializers.ModelSerializer):
     images = PropertyImageSerializer(many=True, read_only=True)
     class Meta:
         model = Property
-        fields = ['id', 'name', 'address', 'property_type', 'description', 'number_of_unit', 'owner', 'created_at', 'images']
+        fields = ['id', 'name', 'address', 'property_type', 'description', 'number_of_unit', 'owner', 'created_at', 'images','status']
 class UnitSerializer(serializers.ModelSerializer):
     property = serializers.PrimaryKeyRelatedField(queryset=Property.objects.all())
     class Meta:

@@ -6,7 +6,7 @@
 {% if properties %}
 <h4  class="text-center text-success">Latest Commercial Properties</h4>
     {% for property in properties %}
-        {% if property.property_type == "commercial" %}
+        {% if property.property_type == "Commercial" %}
             <div class="col-md-4">
                 <!-- Property Link -->
                 <a href="/property/get/{{ property.id }}" class="text-decoration-none">
