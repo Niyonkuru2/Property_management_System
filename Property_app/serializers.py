@@ -7,11 +7,12 @@ class PropertyImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = PropertyImage
         fields = ['id', 'image','property']
+
 class PropertySerializer(serializers.ModelSerializer):
     images = PropertyImageSerializer(many=True, read_only=True)
     class Meta:
         model = Property
-        fields = ['id', 'name', 'address', 'property_type', 'description', 'number_of_unit', 'owner', 'created_at', 'images','status']
+        fields = ['id', 'name', 'address', 'property_type', 'description', 'number_of_unit', 'owner', 'created_at', 'images']
 class UnitSerializer(serializers.ModelSerializer):
     property = serializers.PrimaryKeyRelatedField(queryset=Property.objects.all())
     class Meta:
