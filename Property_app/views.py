@@ -155,6 +155,7 @@ def get_property_for_tenant(request):
         return render(request, 'properties/myProperty.html', {'properties': []})
 
     return render(request, 'properties/myProperty.html', {'properties': properties})
+
 def property_units(request, pk):
     """API to get unit associated to a property if is available"""
     try:
