@@ -43,6 +43,7 @@ class Unit(models.Model):
     bathrom = models.PositiveIntegerField()
     rent = models.DecimalField(max_digits=8,decimal_places=2)
     is_Available = models.BooleanField(default=True)
+    payment_status = models.BooleanField(default=False) 
 
     def __str__(self):
          return f'{self.property.name} - Unit {self.unit_number}'

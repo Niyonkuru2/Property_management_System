@@ -8,7 +8,10 @@ from .serializers import PropertySerializer,PropertyImageSerializer,UnitSerializ
 from .models import Property, Unit,Lease,Issue,Tenant
 from django.db.models import Q
 from django.http import JsonResponse
-
+import stripe
+from django.conf import settings
+from django.http import JsonResponse
+from django.contrib import messages
 
 
 # Api To register user
@@ -924,5 +927,53 @@ def admin_edit_tenant(request, pk):
         except Exception:
             return render(request, 'admin/Tenant/editTenant.html', {'tenant': tenant})
         
+stripe.api_key = settings.STRIPE_SECRET_KEY
 
+def process_payment(request, pk):
+    if not request.user.is_authenticated:
+        return redirect('login_user')
+    unit = get_object_or_404(Unit, id=pk)
+    if request.method == "POST":
+        try:
+            # Create a Stripe Checkout Session
+            session = stripe.checkout.Session.create(
+                payment_method_types=['card'],
+                line_items=[{
+                    'price_data': {
+                        'currency': 'usd',
+                        'product_data': {
+                            'name': f'{unit.property.name} - Unit {unit.unit_number}',
+                        },
+                        'unit_amount': int(unit.rent * 100),
+                    },
+                    'quantity': 1,
+                }],
+                mode='payment',
+                success_url=request.build_absolute_uri('/payment/success/') + f'?unit_id={unit.id}',
+                cancel_url=request.build_absolute_uri('/payment/cancel/'),
+            )
+            return JsonResponse({'id': session.id})
+        except Exception as e:
+            return JsonResponse({'error': str(e)})
+    return render(request, 'payment/process_payment.html', {
+    'unit': unit,
+    'stripe_publishable_key': settings.STRIPE_PUBLISHABLE_KEY,
+})
+    
+
+
+
+def payment_success(request):
+    unit_id = request.GET.get('unit_id')
+    unit = get_object_or_404(Unit, id=unit_id)
+    unit.payment_status = True
+    unit.is_Available = False
+    unit.save()
+    messages.success(request, "Payment successful!")
+    return render(request, 'payment/payment_success.html', {
+        'unit': unit
+    })
+def payment_cancel(request):
+    messages.error(request, "Payment canceled.")
+    return render(request, 'payment/payment_cancelled.html')
 

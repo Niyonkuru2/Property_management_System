@@ -68,4 +68,9 @@ path('admins/lease/delete/<int:pk>/',views.admin_delete_lease,name='admin_delete
 path('admins/tenants/list',views.get_alltenants,name='get_alltenants'),
 path('admins/tenant/adding',views.admin_add_tenant,name='admin_add_tenant'),
 path('admins/tenant/adit/<int:pk>/',views.admin_edit_tenant,name='admin_edit_tenant'),
+
+#handle Payment By stripe Urls
+path('process_payment/<int:pk>/', views.process_payment, name='process_payment'),
+path('payment/success/', views.payment_success, name='payment_success'),
+path('payment/cancel/', views.payment_cancel, name='payment_cancel'),
 ]
