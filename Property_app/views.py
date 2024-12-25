@@ -122,7 +122,6 @@ def contact(request):
 def add_property(request):
     """API To add property by rendering addProperty.html template to input data"""
     if not request.user.is_authenticated:
-        messages.error(request, "Login To Continue.")
         return redirect('login_user')
 
     if request.method == 'GET':
@@ -170,7 +169,6 @@ def property_units(request, pk):
 def upload_property_image(request):
     """API to Upload Images of property once landlord has add property to the system"""
     if not request.user.is_authenticated:
-        messages.error(request, "Authentication is required.")
         return redirect('login_user')
 
     if request.method == 'GET':
@@ -202,7 +200,6 @@ def upload_property_image(request):
 def single_property(request, pk):
     if not request.user.is_authenticated:
         """API to get Single property and edit its attribute"""
-        messages.error(request, "Login To Continue.")
         return redirect('login_user')
 
     property = get_object_or_404(Property, pk=pk)
@@ -247,7 +244,6 @@ def delete_property(request, pk):
 def add_unit(request):
     """API to add Unit associated to landload"""
     if not request.user.is_authenticated:
-        messages.error(request, "Authentication is required.")
         return redirect('login_user')
     
     if request.method == 'GET':
@@ -280,7 +276,6 @@ def add_unit(request):
 def get_unit_for_tenant(request):
     """API to get unit associated to landload"""
     if not request.user.is_authenticated:
-        messages.error(request, "Login To Continue.")
         return redirect('login_user')
     try:
         properties = Property.objects.filter(owner=request.user)
@@ -304,7 +299,6 @@ def get_single_unit(request, pk):
 def single_unit(request, pk):
     """API to Edit unit """
     if not request.user.is_authenticated:
-        messages.error(request, "Login To Continue.")
         return redirect('login_user')
     unit = get_object_or_404(Unit, pk=pk)
     if request.method == 'GET':
@@ -329,7 +323,6 @@ def delete_unit(request, pk):
 def get_leases_for_tenant(request):
     """API to get leases assigned to a landload"""
     if not request.user.is_authenticated:
-        messages.error(request, "Authentication is required.")
         return redirect('login') 
 
     tenant = request.user
@@ -351,7 +344,6 @@ def single_lease(request, pk):
 def add_lease(request):
     """API to add lease between a landloard and a buyer on a property"""
     if not request.user.is_authenticated:
-        messages.error(request, "Login to continue.")
         return redirect('login_user')
 
     if request.method == 'GET':
@@ -401,6 +393,9 @@ def add_lease(request):
 @api_view(['GET', 'POST',])
 def edit_lease(request, pk):
     """API to edit Lease for landload"""
+    if not request.user.is_authenticated:
+        return redirect('login_user')
+    
     lease = get_object_or_404(Lease, pk=pk)
     user = request.user
     if not user.is_authenticated:
@@ -445,7 +440,7 @@ def get_leases_for_client_or_tenant(request):
 def get_leases_for_client(request):
     """API to get A lease on buyer side """
     if not request.user.is_authenticated:
-        return redirect('login')
+        return redirect('login_user')
     owned_units = Unit.objects.filter(property__owner=request.user)
     leases = Lease.objects.filter(unit__in=owned_units)
 
@@ -456,7 +451,7 @@ def get_leases_for_client(request):
 def track_my_lease_on_other_side(request):
     """API to track leases  landlord has to ather landlord"""
     if not request.user.is_authenticated:
-        return redirect('login')
+        return redirect('login_user')
     try:
         buyer = Tenant.objects.get(user=request.user)
     except Tenant.DoesNotExist:
@@ -498,7 +493,7 @@ def report_issue(request, lease_id):
 def owner_notifications(request):
     """API to send notification to landlord when client rise an issue"""
     if not request.user.is_authenticated:
-        return redirect('login')
+        return redirect('login_user')
     issues = Issue.objects.filter(lease__unit__property__owner=request.user).order_by('-created_at')
     return render(request, 'notifications/owner_notifications.html', {'issues': issues})
 
@@ -553,6 +548,9 @@ def get_info_for_user(request):
 @api_view(['POST', 'GET'])
 def edit_tenant(request, pk):
     """API to edit the Tenant and make sure record in user model also edited"""
+    if not request.user.is_authenticated:
+        return redirect('login_user')
+    
     tenant = get_object_or_404(Tenant, pk=pk)
     if tenant.user is None or tenant.user.id != request.user.id:
         messages.error(request, "You are not authorized to edit this tenant.")
@@ -612,6 +610,12 @@ def get_allleases(request):
     """API to get all Lease in admin dashboard"""
     leases = Lease.objects.all()
     return render(request,'admin/lease/allLease.html',{'leases':leases})
+
+@api_view(['GET'])
+def get_alltenants(request):
+    """API to get all Tenants in admin dashboard"""
+    tenants = Tenant.objects.all()
+    return render(request,'admin/Tenant/allTenant.html',{'tenants':tenants})
  
 @api_view(['POST', 'GET'])
 def admin_add_property(request):
@@ -694,3 +698,231 @@ def admin_update_property(request, property_id):
         return render(request, 'admin/Property/editProp.html', {
             'property': property_instance,
         })
+
+def admin_delete_property(request, pk):
+    """API to delete a Property"""
+    property = get_object_or_404(Property, pk=pk)
+    property.delete()
+    return redirect('get_allproperties') 
+
+def admin_add_unit(request):
+    """API to add Unit for admin side """
+    if not request.user.is_authenticated:
+        return redirect('login_user')
+    
+    if request.method == 'GET':
+        properties = Property.objects.all()
+        
+        if not properties.exists():
+            return render(request, 'admin/Property/addProperty.html', {
+                'message': "No property to add unit for"
+            })
+
+        return render(request, 'admin/Unit/addUnit.html', {'properties': properties})
+
+    if request.method == 'POST':
+        properties = Property.objects.all()
+
+        if not properties.exists():
+            return redirect('admin_add_property')
+
+        serializer = UnitSerializer(data=request.POST)
+        if serializer.is_valid():
+            property = serializer.validated_data.get('property')
+            if property:
+                serializer.save()
+                return redirect('get_allunits')
+    
+@api_view(['POST', 'GET'])
+def admin_edit_unit(request, pk):
+    """API to Edit unit """
+    if not request.user.is_authenticated:
+        return redirect('login_user')
+    unit = get_object_or_404(Unit, pk=pk)
+    if request.method == 'GET':
+        return render(request, 'admin/Unit/editUnit.html', {'unit': unit})
+    elif request.method == 'POST':
+        serializer = UnitSerializer(unit, data=request.POST)
+        if serializer.is_valid():
+            serializer.save()
+            return redirect('get_single_unit', pk=unit.pk)
+        return render(request, 'admin/Unit/editUnit.html', {'unit': unit, 'errors': serializer.errors})
+
+def admin_delete_unit(request, pk):
+    """API to delete a Property"""
+    unit = get_object_or_404(Unit, pk=pk)
+    unit.delete()
+    return redirect('get_allunits') 
+
+@api_view(['GET', 'POST'])
+def admin_add_lease(request):
+    """API to add lease between a landlord and a buyer on a property on the admin side."""
+    if not request.user.is_authenticated:
+        return redirect('login_user')
+
+    if request.method == 'GET':
+        units = Unit.objects.all()
+        buyers = Tenant.objects.all()
+        tenants = User.objects.all()
+
+        if not units.exists():
+            return render(request, 'admin/Unit/addUnit.html', {
+                'message': "No units available. Please add units first."
+            })
+
+        return render(request, 'admin/Lease/addLease.html', {
+            'units': units,
+            'buyers': buyers,
+            'tenants': tenants
+        })
+
+    if request.method == 'POST':
+        data = request.POST.copy()
+        units = Unit.objects.all()
+        if not units.exists():
+            messages.error(request, "No units available. Please add units first.")
+            return redirect('admin_add_unit')
+        serializer = LeaseSerializer(data=data)
+        if serializer.is_valid():
+            try:
+                unit = Unit.objects.get(id=data.get('unit'))
+                tenant = User.objects.get(id=data.get('tenant'))
+                buyer = Tenant.objects.get(id=data.get('buyer'))
+
+                # Save the lease
+                serializer.save(unit=unit, tenant=tenant, buyer=buyer)
+                messages.success(request, "Lease created successfully.")
+                return redirect('get_allleases')
+
+            except (Unit.DoesNotExist, User.DoesNotExist, Tenant.DoesNotExist) as e:
+                messages.error(request, f"Error: {str(e)}")
+                return redirect('admin_add_lease')
+        else:
+            return redirect('admin_add_lease')
+
+
+@api_view(['GET', 'POST'])
+def admin_edit_lease(request,pk):
+    """API to edit an existing lease on the admin side."""
+    if not request.user.is_authenticated:
+        return redirect('login_user')
+
+    try:
+        lease = Lease.objects.get(id=pk)
+    except Lease.DoesNotExist:
+        messages.error(request, "Lease not found.")
+        return redirect('get_allleases')
+
+    if request.method == 'GET':
+        units = Unit.objects.all()
+        buyers = Tenant.objects.all()
+        tenants = User.objects.all()
+
+        return render(request, 'admin/Lease/editLease.html', {
+            'lease': lease,
+            'units': units,
+            'buyers': buyers,
+            'tenants': tenants
+        })
+
+    if request.method == 'POST':
+        data = request.POST.copy()
+        serializer = LeaseSerializer(instance=lease, data=data, partial=True)
+        if serializer.is_valid():
+            try:
+                unit = Unit.objects.get(id=data.get('unit'))
+                tenant = User.objects.get(id=data.get('tenant'))
+                buyer = Tenant.objects.get(id=data.get('buyer'))
+
+                
+                serializer.save(unit=unit, tenant=tenant, buyer=buyer)
+                messages.success(request, "Lease updated successfully.")
+                return redirect('get_allleases')
+
+            except (Unit.DoesNotExist, User.DoesNotExist, Tenant.DoesNotExist) as e:
+                messages.error(request, f"Error: {str(e)}")
+                return redirect('admin_edit_lease', lease_id=pk)
+        else:
+            messages.error(request, "Invalid data provided. Please check and try again.")
+            return redirect('admin_edit_lease', lease_id=pk)
+
+def admin_delete_lease(request, pk):
+    """API to delete a Property"""
+    lease = get_object_or_404(Lease, pk=pk)
+    lease.delete()
+    return redirect('get_allleases') 
+
+@api_view(['POST', 'GET'])
+def admin_add_tenant(request):
+    """
+    API to add a new Tenant and create a corresponding record in the User model.
+    """
+    if request.method == 'GET':
+        return render(request, 'admin/Tenant/addTenant.html')
+
+    elif request.method == 'POST':
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        email = request.POST.get('email')
+        phone_number = request.POST.get('phone_number')
+        username = email.split('@')[0]
+
+        # Check if all fields are provided
+        if not all([first_name, last_name, email, phone_number]):
+            messages.error(request, "All fields are required.")
+            return render(request, 'admin/Tenant/addTenant.html')
+
+        try:
+            user = User.objects.create_user(
+                username=username,
+                first_name=first_name,
+                last_name=last_name,
+                email=email,
+            )
+            Tenant.objects.create(user=user, phone_number=phone_number)
+
+            return redirect('get_alltenants')
+
+        except Exception:
+            return render(request, 'admin/Tenant/addTenant.html')
+
+@api_view(['POST', 'GET'])
+def admin_edit_tenant(request, pk):
+    """API to edit the Tenant and make sure record in user model also edited for admin side"""
+    tenant = get_object_or_404(Tenant, pk=pk)
+    if request.method == 'GET':
+        return render(request, 'admin/Tenant/editTenant.html', {
+            'tenant': tenant,
+            'tenant_data': {
+                'id': tenant.id,
+                'user': tenant.user.id,
+                'first_name': tenant.user.first_name,
+                'last_name': tenant.user.last_name,
+                'email': tenant.user.email,
+                'phone_number': tenant.phone_number,
+            },
+        })
+
+    elif request.method == 'POST':
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        email = request.POST.get('email')
+        phone_number = request.POST.get('phone_number')
+        if not all([first_name, last_name, email, phone_number]):
+            messages.error(request, "All fields are required.")
+            return render(request, 'tenants/editTenant.html', {'tenant': tenant})
+
+        try:
+            tenant.user.first_name = first_name
+            tenant.user.last_name = last_name
+            tenant.user.email = email
+            tenant.user.save()
+            tenant.phone_number = phone_number
+            tenant.save()
+            return redirect('get_alltenants')
+
+        except Exception:
+            return render(request, 'admin/Tenant/editTenant.html', {'tenant': tenant})
+        
+
+
