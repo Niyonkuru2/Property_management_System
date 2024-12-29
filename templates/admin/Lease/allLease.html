@@ -23,6 +23,8 @@
           <th>Start Date</th>
           <th>End Date</th>
           <th>Rent Amount</th>
+          <th>Landlord</th>
+          <th>Tenant</th>
           <th>Edit</th>
           <th>Delete</th>
         </tr>
@@ -36,6 +38,8 @@
             <td>{{ lease.start_date }}</td>
             <td>{{ lease.end_date }}</td>
             <td>${{ lease.rent_Ammount }}</td>
+            <td>{{ lease.unit.property.owner.username }}</td>
+            <td>{{ lease.buyer.user.username }}</td>
             <td>
                 <a href="{% url 'admin_edit_lease' pk=lease.pk %}" class="btn btn-success px-4 btn-sm">Edit</a>
             </td>
@@ -64,7 +68,7 @@
       </button>
   </div>
   <div class="modal-body">
-      Are you sure you want to delete this unit?
+      Are you sure you want to delete this lease?
   </div>
   <div class="modal-footer">
       <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
