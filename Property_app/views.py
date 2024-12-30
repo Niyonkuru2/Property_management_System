@@ -612,7 +612,7 @@ def get_allunits(request):
 def get_allleases(request):
     """API to get all Lease in admin dashboard"""
     leases = Lease.objects.all()
-    return render(request,'admin/lease/allLease.html',{'leases':leases})
+    return render(request,'admin/Lease/allLease.html',{'leases':leases})
 
 @api_view(['GET'])
 def get_alltenants(request):
