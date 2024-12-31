@@ -4,6 +4,7 @@
   <h4 class="text-center text-success">My Information</h4>
   {% if tenants %}
   <div class="container mt-4">
+ <div class="table-responsive">
     <table class="table table-bordered table-striped">
       <thead>
         <tr>
@@ -31,6 +32,7 @@
       </tbody>
     </table>
   </div>
+</div>
   {% else %}
     <p>Your Information Not found.</p>
   {% endif %}
