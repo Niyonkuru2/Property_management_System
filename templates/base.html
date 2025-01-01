@@ -157,12 +157,13 @@
                 </div>
             </div>
             <div class="text-center pt-3 mt-3 border-top">
-                  &copy; {new Date().getFullYear()} UPROP - All reserved
-            </div>
+                   &copy; <span id="year"></span> UPROP - All reserved
+              </div>
         </div>
     </footer>
 <!-- Bootstrap Bundle with Popper -->
     <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
         const loadingSpinner = document.getElementById('loadingSpinner');
 
         // Show spinner when navigating links
